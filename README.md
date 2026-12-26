@@ -2,6 +2,7 @@
 
 An animated world map of the postcards you have sent. Made by [@mail_from_goa](https://www.instagram.com/mail_from_goa/),
 and free to copy for your own cards.
+See it working at [agauns16.github.io/mail-from-goa](https://agauns16.github.io/mail-from-goa/).
 
 **It starts empty.** No postcards, names or addresses from @mail_from_goa are in this repository.
 
