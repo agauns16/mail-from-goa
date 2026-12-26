@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying. This code contains no postcards, addresses, pictures or comments. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="@mail_from_goa on Instagram">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mail from Goa</title>
+<meta name="description" content="An animated world map of the postcards @mail_from_goa has sent from Goa.">
+<meta property="og:title" content="Mail from Goa">
+<meta property="og:description" content="An animated world map of postcards sent from Goa.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam&family=Laila:wght@400;600;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="frieze" aria-hidden="true"></div>
+<header>
+  <img id="logo" src="art/logo.svg" alt="" width="136" height="89">
+  <div>
+    <h1>Mail from Goa</h1>
+    <p>Postcards sent across the world by <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a></p>
+  </div>
+</header>
+
+<main>
+<section id="stage" aria-label="World map of postcards sent from Goa">
+  <canvas id="base"></canvas>
+  <canvas id="over" role="img" aria-label="Animated map. The summary below lists the same postcards."></canvas>
+  <div id="zoom">
+    <button id="zin" aria-label="Zoom in">+</button>
+    <button id="zout" aria-label="Zoom out">−</button>
+    <button id="zall" aria-label="Show the starting view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+  <div id="focus" hidden><button id="back">Back to the world</button><p><b id="focusT"></b> <span id="focusN"></span></p><button id="focusS">See the summary</button><p class="fact" id="focusF"></p></div>
+  <div id="chips" hidden></div>
+  <div id="pop" hidden></div>
+  <p id="status" role="status">Opening the map…</p>
+</section>
+
+<section id="bar" aria-label="Map controls">
+  <dl id="nums">
+    <div><dd id="nCards">0</dd><dt id="tCards">postcards</dt></div>
+    <div><dd id="nLands">0</dd><dt id="tLands">countries</dt></div>
+    <div><dd id="nKm">0</dd><dt>km flown</dt></div>
+  </dl>
+  <button id="play" class="red">Play the journey</button>
+  <button id="mode" aria-pressed="false">Show globe</button>
+  <label id="scrubL"><span id="when">All postcards</span><input id="scrub" type="range" min="0" max="0" value="0" aria-label="How many postcards are shown"></label>
+  <label class="sel">Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</section>
+<section id="key" aria-label="Continents"></section>
+<section id="sum" aria-label="Summary">
+  <div class="head"><h2 id="sTitle"></h2><button id="sAll" hidden>All countries</button><button id="sOpen" aria-expanded="false" aria-controls="sBody">Show the summary</button></div>
+  <p id="sHint">Pick a country on the map to see its summary here.</p>
+  <div id="sBody" hidden></div>
+</section>
+<div id="village" aria-hidden="true"><img src="art/village.svg" alt=""><img id="poder" src="art/poder.svg" alt=""></div>
+<div class="frieze" aria-hidden="true"></div>
+
+<section id="gallery" hidden>
+  <div class="head"><h2>Postcard gallery</h2><button id="gStop" aria-pressed="false" hidden>Pause</button></div>
+  <p id="gIntro">Tap a card to see it larger.</p>
+  <div id="gBelt" tabindex="0" role="region" aria-label="Postcard pictures, sliding slowly"><ul id="gList"></ul></div>
+</section>
+
+<section id="facts">
+  <h2>Records so far</h2>
+  <div id="rec"></div>
+  <div id="conts"></div>
+</section>
+</main>
+
+<div class="frieze" aria-hidden="true"></div>
+<footer>
+  <p>© 2026 <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa on Instagram</a></p>
+  <p>The borders and rosettes follow Kaavi, the red and white mural art of Goa and the Konkan. The village street is an original drawing. Distances are the shortest way over the globe from Panaji. Map data: Natural Earth.</p>
+</footer>
+
+<dialog id="view" aria-labelledby="vTitle">
+  <div id="vTop"><img id="vImg" alt=""><button id="vPrev" aria-label="Previous picture">‹</button><button id="vNext" aria-label="Next picture">›</button><button id="vClose">Close</button></div>
+  <div id="vBody">
+    <h2 id="vTitle"></h2><p id="vWhere"></p>
+    <p>Like this card? Write to <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a> on Instagram.</p>
+  </div>
+</dialog>
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="store.js"></script>
+<script src="facts.js"></script>
+<script src="map.js"></script>
+<script src="gallery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
