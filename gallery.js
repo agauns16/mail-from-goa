@@ -1,8 +1,8 @@
-// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying.
+// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit.
 // The gallery: picture sides of postcards that visitors can look through.
 async function startGallery(app) {
   const $ = id => document.getElementById(id), { esc } = app;
-  const url = p => FEED + 'pictures/' + p.file;
+  const url = p => CARDS + 'pictures/' + encodeURIComponent(p.file);
   let pics = [], open = null;
 
   // ---- what visitors see
@@ -41,7 +41,7 @@ async function startGallery(app) {
   $('view').onkeydown = e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || pics.length < 2) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
   $('gList').onclick = e => { const b = e.target.closest('.shotcard'); if (b) view(b.dataset.id); };
 
-  pics = (await openFeed()).pictures.map((p, i) => ({ ...p, id: 'g' + i })).filter(p => /^[\w-]+\.jpg$/.test(p.file)).sort((a, b) => b.at - a.at);
+  pics = (await openFeed()).pictures.map((p, i) => ({ ...p, id: 'g' + i })).filter(p => p.file).sort((a, b) => b.at - a.at);
   app.pictures(pics.map(p => ({ ...p, url: url(p) }))); grid();
   app.openPicture = id => view(id);
 }

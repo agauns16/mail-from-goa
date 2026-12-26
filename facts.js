@@ -1,4 +1,4 @@
-// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying.
+// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit.
 // One of these shows under every popup on the map.
 const GOA_FACTS = [
   'Goa is India’s smallest state by area.',

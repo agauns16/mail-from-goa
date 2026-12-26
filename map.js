@@ -1,7 +1,7 @@
-// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying.
+// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit.
 // The animated map. Two canvases: `base` (sea, land, finished routes and pins)
 // is redrawn only when something changes; `over` (planes, clouds, boats) every frame.
-const GOA = [73.83, 15.49];
+const GOA = [SITE.home.lon, SITE.home.lat];            // where the postcards start from, see config.js
 // One colour per continent. A country goes from pale to this full colour as more cards reach it.
 const CONT = { Asia: '#b35f00', Europe: '#1f5fb8', Africa: '#2f7a35', 'North America': '#7a3fa0', 'South America': '#bf2467', Oceania: '#00798a' };
 const strength = n => n ? Math.min(1, .52 + Math.log2(n) * .12) : .22;
@@ -254,7 +254,7 @@ function createMap(world, india, stage, base, over, on) {
       O.font = `700 13px ${C.font}`;
     }
     for (const o of l.sort((a, b) => b.n - a.n)) {      // names, wherever there is room for them
-      if ((!focus && o.p.kind !== 'region') || named?.text === o.p.name || (o.p.kind === 'state' && o.p.name === 'Goa')) continue; const w = O.measureText(o.p.name).width / 2 + 2;
+      if ((!focus && o.p.kind !== 'region') || named?.text === o.p.name || (o.p.kind === 'state' && o.p.name === SITE.home.name)) continue; const w = O.measureText(o.p.name).width / 2 + 2;
       for (const [x, y] of [[o.x, o.y + o.r + 1], [o.x, o.y - o.r - 16], [o.x + o.r + w + 2, o.y - 7], [o.x - o.r - w - 2, o.y - 7]]) { const b = [x - w, y, x + w, y + 14]; if (b[0] < 2 || b[2] > W - 2 || boxes.some(c => c[0] < b[2] && c[2] > b[0] && c[1] < b[3] - 1 && c[3] > b[1] + 1)) continue; boxes.push(b); label(O, o.p.name, x, y, O.font); break; }
     }
   }
@@ -266,7 +266,7 @@ function createMap(world, india, stage, base, over, on) {
     const [gx, gy, gok] = spot(...GOA);
     if (gok) {
       for (const o of [0, .5]) { const p = (T / 2.4 + o) % 1; O.strokeStyle = C.one; O.globalAlpha = 1 - p; O.lineWidth = 2.5; O.beginPath(); O.arc(gx, gy, 5 + p * 22, 0, TAU); O.stroke(); }
-      O.globalAlpha = 1; O.fillStyle = C.red; O.strokeStyle = '#fff'; O.lineWidth = 2; O.beginPath(); O.arc(gx, gy, 6, 0, TAU); O.fill(); O.stroke(); label(O, 'Goa', gx, gy + 9, `400 17px ${C.head}`);
+      O.globalAlpha = 1; O.fillStyle = C.red; O.strokeStyle = '#fff'; O.lineWidth = 2; O.beginPath(); O.arc(gx, gy, 6, 0, TAU); O.fill(); O.stroke(); label(O, SITE.home.name, gx, gy + 9, `400 17px ${C.head}`);
     }
     for (const f of flights) if (f.t > 0) {
       const e = ease(Math.min(1, f.t));

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Add your postcards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Laila:wght@400;600;700&family=Rozha+One&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#32130c;font:17px/1.5 Laila,Georgia,serif}main{max-width:640px;margin:auto;padding:24px 20px 60px}h1,h2{font-family:'Rozha One',Georgia,serif;font-weight:400;color:#8c2b1c;line-height:1.1}form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600}input,select,button{font:inherit;min-height:44px;padding:8px 12px;border:2px solid #32130c;border-radius:8px;background:#fff;color:inherit;width:100%}button{width:auto;flex:none;cursor:pointer}.red{background:#8c2b1c;border-color:#8c2b1c;color:#fff}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}ul{list-style:none;padding:0;display:grid;gap:8px}li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #d9c3a8;padding:6px 0;overflow-wrap:anywhere}small{font-weight:400}:focus-visible{outline:3px solid #1f5fb8;outline-offset:2px}.err{color:#a3271f;font-weight:600;margin:0}[hidden]{display:none!important}@media(max-width:480px){.two{grid-template-columns:1fr}}</style></head>
+<body><main>
+<h1>Add your postcards</h1>
+<p>Fill in each card, then download the file and upload it to the <b>my-cards</b> folder of your repository. This page sends nothing anywhere.</p>
+<p><b>Everything in the file is public.</b> Never write a person’s name or street address here.</p>
+<form id="f" novalidate>
+<label>Country<select id="country"></select></label>
+<label>City or town<input id="city" list="towns" autocomplete="off" maxlength="80"><datalist id="towns"></datalist></label>
+<p id="where"></p>
+<div class="two" id="spot" hidden><label>Latitude<input id="lat" inputmode="decimal"></label><label>Longitude<input id="lon" inputmode="decimal"></label></div>
+<div class="two"><label>Date sent<input id="sent" type="date"></label><label><span>Date arrived <small>if it has</small></span><input id="arrived" type="date"></label></div>
+<label><span>Postcard ID <small>optional, like IN-123456</small></span><input id="code" maxlength="20" autocomplete="off"></label>
+<p class="err" id="err" role="alert"></p><div><button class="red">Add this card</button></div></form>
+<h2>Pictures for the gallery</h2>
+<p>Choose picture sides only. Upload the same files to <b>my-cards/pictures</b>, without renaming them.</p>
+<label>Choose pictures<input id="pics" type="file" accept="image/*" multiple></label>
+<h2 id="n">Your file</h2><ul id="list"></ul><ul id="plist"></ul>
+<button id="save" class="red">Download feed.json</button> <p id="done" role="status"></p>
+</main>
+<script src="lib/topojson-client.min.js"></script>
+<script>
+const $ = i => document.getElementById(i), plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+let feed = { cards: [], pictures: [] }, cities = [], lands = new Map(), dirty = false;
+const el = (t, text) => { const e = document.createElement(t); e.textContent = text; return e; };
+function row(text, label, drop) { const li = el('li', ''), b = el('button', 'Remove'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + label); b.onclick = () => { drop(); dirty = true; draw(); }; li.append(el('span', text), b); return li; }
+function draw() {
+  $('n').textContent = `Your file: ${feed.cards.length} card${feed.cards.length === 1 ? '' : 's'}, ${feed.pictures.length} picture${feed.pictures.length === 1 ? '' : 's'}`;
+  $('list').replaceChildren(...feed.cards.map((c, i) => row(`${[c.city, lands.get(c.country)?.name || c.country].filter(Boolean).join(', ')}, sent ${c.sent}`, c.city || c.country, () => feed.cards.splice(i, 1))).reverse());
+  $('plist').replaceChildren(...feed.pictures.map((p, i) => { const li = row('', p.file, () => feed.pictures.splice(i, 1)), inp = el('input', ''); inp.value = p.title; inp.maxLength = 80; inp.setAttribute('aria-label', 'Title for ' + p.file); inp.oninput = () => { p.title = inp.value; dirty = true; }; li.firstChild.replaceWith(inp); return li; }));
+}
+const found = () => cities.find(c => c[1] === $('country').value && plain(c[0]) === plain($('city').value));
+function tell() { const c = found(), t = $('city').value.trim(), on = !!$('country').value; $('spot').hidden = !!c || !t || !on; $('where').textContent = !on ? '' : c ? `The pin goes on ${c[0]}.` : t ? `${t} isn’t in the list. Type its latitude and longitude, or leave them empty to put the pin in the middle of the country.` : 'Without a city, the pin goes in the middle of the country.'; }
+$('country').onchange = () => { const k = $('country').value; $('towns').replaceChildren(...cities.filter(c => c[1] === k).slice(0, 400).map(c => { const o = el('option', ''); o.value = c[0]; return o; })); tell(); };
+$('city').oninput = tell;
+$('f').onsubmit = e => {
+  e.preventDefault(); const v = i => $(i).value.trim(), l = lands.get(v('country')), c = found(), bad = t => { $('err').textContent = t; };
+  if (!l) return bad('Choose a country.'); if (!v('sent')) return bad('Enter the date you sent it.'); if (v('arrived') && v('arrived') < v('sent')) return bad('The arrival date is before the date it was sent.');
+  let lat = l.lat, lon = l.lon; if (c) [, , lat, lon] = c; else if (v('city') && (v('lat') || v('lon'))) { lat = parseFloat(v('lat')); lon = parseFloat(v('lon')); if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return bad('Latitude is between -90 and 90, longitude between -180 and 180.'); }
+  feed.cards.push({ country: l.id, city: v('city'), sent: v('sent'), arrived: v('arrived'), code: v('code').toUpperCase(), lat: +(+lat).toFixed(2), lon: +(+lon).toFixed(2) }); dirty = true; bad('');
+  for (const i of ['city', 'arrived', 'code', 'lat', 'lon']) $(i).value = ''; tell(); draw(); $('city').focus();
+};
+$('pics').onchange = async e => { for (const f of e.target.files) { try { const b = await createImageBitmap(f); feed.pictures = feed.pictures.filter(p => p.file !== f.name); feed.pictures.push({ file: f.name, title: f.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' '), w: b.width, h: b.height, at: Date.now() }); b.close(); dirty = true; } catch { $('done').textContent = `${f.name} couldn’t be opened. Use a JPG or PNG.`; } } e.target.value = ''; draw(); };
+$('save').onclick = () => { const a = el('a', ''); a.href = URL.createObjectURL(new Blob([JSON.stringify(feed, null, 1)], { type: 'application/json' })); a.download = 'feed.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); dirty = false; $('done').textContent = 'Saved. Now upload feed.json to the my-cards folder of your repository.'; };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+(async () => {
+  try {
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }), [world, list, mine] = await Promise.all([get('data/world.json'), get('data/cities.json'), get('my-cards/feed.json')]);
+    cities = list; feed = { cards: mine.cards || [], pictures: mine.pictures || [] };
+    for (const f of topojson.feature(world, world.objects.countries).features) if (!f.properties.hide) lands.set(f.properties.id, f.properties);
+    $('country').append(new Option('Choose…', ''), ...[...lands.values()].sort((a, b) => a.name.localeCompare(b.name)).map(p => new Option(p.name, p.id))); draw();
+  } catch { $('err').textContent = 'This page needs to be opened from your website, not from a file on your computer. Check too that my-cards/feed.json has no typing mistakes.'; }
+})();
+</script></body></html>

@@ -1,4 +1,4 @@
-// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying.
+// Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit.
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -155,7 +155,7 @@ $('key').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 function tellPlace(id, state) {
   const p = info.get(id), l = inFocus(id).filter(c => !state || map.stateOf(c) === state), n = l.length, towns = d3.rollups(l, x => x.length, c => c.city).filter(x => x[0]).sort((a, b) => b[1] - a[1]).map(([t, k]) => k > 1 ? `${t} (${k})` : t);
   closePop(); map.name(id, state);
-  $('pop').innerHTML = `<b>${esc(state || p.name)}</b><p>${n ? `${plural(n, 'postcard')} sent here${towns.length ? ': ' + esc(towns.slice(0, 6).join(', ')) + (towns.length > 6 ? ' and more' : '') : ''}.` : state ? 'No postcard sent to this state yet.' : id === 'IND' ? 'Home. Every postcard starts here, in Goa.' : 'No postcard sent here yet.'}</p><div>${n && !state && map.focus !== id ? `<button data-open="${esc(id)}">Open ${esc(p.name)}</button>` : ''}<button data-shut>Close</button></div>${fact()}`; $('pop').hidden = false;
+  $('pop').innerHTML = `<b>${esc(state || p.name)}</b><p>${n ? `${plural(n, 'postcard')} sent here${towns.length ? ': ' + esc(towns.slice(0, 6).join(', ')) + (towns.length > 6 ? ' and more' : '') : ''}.` : state ? 'No postcard sent to this state yet.' : id === SITE.home.country ? `Home. Every postcard starts here, in ${esc(SITE.home.name)}.` : 'No postcard sent here yet.'}</p><div>${n && !state && map.focus !== id ? `<button data-open="${esc(id)}">Open ${esc(p.name)}</button>` : ''}<button data-shut>Close</button></div>${fact()}`; $('pop').hidden = false;
 }
 function toState(s) { map.openState(s); tellPlace('IND', s); }
 const events = {
@@ -180,6 +180,8 @@ $('sBody').onclick = async e => {
 };
 
 // ---- start
+document.title = $('siteTitle').textContent = SITE.title; $('siteLine').textContent = SITE.line;
+for (const l of document.querySelectorAll('.siteInsta')) { l.textContent = '@' + SITE.instagram; l.href = `https://www.instagram.com/${encodeURIComponent(SITE.instagram)}/`; }
 (async () => {
   let world, india;
   try { [world, india] = await Promise.all(['data/world.json', 'data/india.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))); }

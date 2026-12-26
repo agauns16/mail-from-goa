@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Please ask there before copying. This code contains no postcards, addresses, pictures or comments. -->
+<!-- Mail from Goa. Made for @mail_from_goa, https://www.instagram.com/mail_from_goa/ . Free to copy for your own postcards; please keep this credit. This code contains no postcards or addresses. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -18,8 +18,8 @@
 <header>
   <img id="logo" src="art/logo.svg" alt="" width="136" height="89">
   <div>
-    <h1>Mail from Goa</h1>
-    <p>Postcards sent across the world by <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a></p>
+    <h1 id="siteTitle">Mail from Goa</h1>
+    <p><span id="siteLine">Postcards sent across the world by</span> <a class="siteInsta" href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a></p>
   </div>
 </header>
 
@@ -73,15 +73,15 @@
 
 <div class="frieze" aria-hidden="true"></div>
 <footer>
-  <p>© 2026 <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa on Instagram</a></p>
-  <p>The borders and rosettes follow Kaavi, the red and white mural art of Goa and the Konkan. The village street is an original drawing. Distances are the shortest way over the globe from Panaji. Map data: Natural Earth.</p>
+  <p>Made by <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a> on Instagram. Free to copy for your own postcards: <a href="https://github.com/agauns16/mail-from-goa">see how</a>.</p>
+  <p>The borders and rosettes follow Kaavi, the red and white mural art of Goa and the Konkan. The village street is an original drawing. Distances are the shortest way over the globe. Map data: Natural Earth.</p>
 </footer>
 
 <dialog id="view" aria-labelledby="vTitle">
   <div id="vTop"><img id="vImg" alt=""><button id="vPrev" aria-label="Previous picture">‹</button><button id="vNext" aria-label="Next picture">›</button><button id="vClose">Close</button></div>
   <div id="vBody">
     <h2 id="vTitle"></h2><p id="vWhere"></p>
-    <p>Like this card? Write to <a href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a> on Instagram.</p>
+    <p>Like this card? Write to <a class="siteInsta" href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a> on Instagram.</p>
   </div>
 </dialog>
 <div id="fx" aria-hidden="true"></div>
@@ -89,6 +89,7 @@
 
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
+<script src="config.js"></script>
 <script src="store.js"></script>
 <script src="facts.js"></script>
 <script src="map.js"></script>
