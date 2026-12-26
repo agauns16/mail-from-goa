@@ -16,12 +16,34 @@
 <body>
 <div class="frieze" aria-hidden="true"></div>
 <header>
-  <img id="logo" src="art/logo.svg" alt="" width="136" height="89">
+  <a class="toHome" href="#home" aria-label="Home"><img id="logo" src="art/logo.svg" alt="" width="136" height="89"></a>
   <div>
-    <h1 id="siteTitle">Mail from Goa</h1>
+    <h1><a id="siteTitle" class="toHome" href="#home">Mail from Goa</a></h1>
     <p><span id="wayLine">Postcards sent across the world by</span> <a class="siteInsta" href="https://www.instagram.com/mail_from_goa/" target="_blank" rel="noopener">@mail_from_goa</a></p>
   </div>
 </header>
+<section id="home" aria-label="Home">
+  <div class="doors">
+  <a class="door out" href="#outgoing" data-door="out">
+    <span class="fan" aria-hidden="true"></span>
+    <span class="trip2" aria-hidden="true"><b class="siteHome">Goa</b><i></i><b>World</b></span>
+    <h2>Outgoing</h2>
+    <p class="many">Postcards sent from <span class="siteHome">Goa</span></p>
+    <p class="last"></p>
+    <span class="go">See the outgoing cards</span>
+  </a>
+  <a class="door in" href="#incoming" data-door="in">
+    <span class="fan" aria-hidden="true"></span>
+    <span class="trip2" aria-hidden="true"><b>World</b><i></i><b class="siteHome">Goa</b></span>
+    <h2>Incoming</h2>
+    <p class="many">Postcards received in <span class="siteHome">Goa</span></p>
+    <p class="last"></p>
+    <span class="go">See the incoming cards</span>
+  </a>
+  </div>
+  <p id="homeSay" role="status"></p>
+  <div class="street" aria-hidden="true"><img src="art/village.svg" alt=""><img class="rider" src="art/poder.svg" alt=""></div>
+</section>
 <nav id="ways" aria-label="Outgoing or incoming postcards"><a href="#outgoing" data-way="out">Outgoing <b></b><small>sent from <span class="siteHome">Goa</span></small></a><a href="#incoming" data-way="in">Incoming <b></b><small>received in <span class="siteHome">Goa</span></small></a></nav>
 
 <main>

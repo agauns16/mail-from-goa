@@ -99,12 +99,31 @@ function changed(list) { every = list.filter(good); refresh(); }
 function setWay(w) {
   if (w === way) return; stop(); closePop(); leave(); way = w; started = false; map.inward = w === 'in'; map.reset(); refresh();
 }
-const goWay = w => { setWay(w); if (location.hash !== WAY[w].hash) location.hash = WAY[w].hash; };
+const goWay = w => { if (location.hash !== WAY[w].hash) location.hash = WAY[w].hash; readWay(); };
 function wayText() {
-  $('wayLine').textContent = WAY[way].line; document.body.dataset.way = way;
+  homeText(); $('wayLine').textContent = atHome() ? 'Postcards sent and received by' : WAY[way].line; document.body.dataset.way = way;
   for (const e of document.querySelectorAll('#ways a')) { const on = e.dataset.way === way; on ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'); e.querySelector('b').textContent = num(every.filter(c => wayOf(c) === e.dataset.way).length); }
 }
-const readWay = () => { if (location.hash === '#incoming') setWay('in'); else if (location.hash === '#outgoing' || !location.hash) setWay('out'); };
+// The site opens on Home, which leads to the two pages. The map waits, so its postcards fly in when a page is opened.
+const atHome = () => !location.hash || location.hash === '#home';
+let waiting = true;
+function readWay() {
+  const home = atHome(), w = Object.keys(WAY).find(w => WAY[w].hash === location.hash); document.body.classList.toggle('home', home);
+  if (home) { waiting = true; stop(); closePop(); leave(); wayText(); scrollTo(0, 0); return; }
+  if (!w) return; const first = waiting; waiting = false;
+  if (w !== way) setWay(w); else if (first) { started = false; map.reset(); refresh(); }
+  if (first) { scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(() => { if (!launch && !atHome()) map.reset(); })); }   // the map had no size while Home was open
+}
+function homeText() {
+  for (const d of document.querySelectorAll('.door')) {
+    const w = d.dataset.door, l = every.filter(c => wayOf(c) === w), at = l.reduce((a, c) => !a || when(c) >= when(a) ? c : a, null), n = new Set(l.map(c => c.country)).size, in_ = w === 'in';
+    if (l.length) d.querySelector('.many').textContent = `${plural(l.length, 'postcard')} ${in_ ? 'from' : 'to'} ${n === 1 ? '1 country' : `${num(n)} countries`}`;
+    d.querySelector('.last').textContent = at ? `Latest: ${place(at)}, ${nice(when(at))}` : every.length ? (in_ ? 'No postcards received yet' : 'No postcards sent yet') : '';
+    const f = pics.filter(p => wayOf(p) === w).slice(0, 3).reverse(), key = f.map(p => p.id).join(), fan = d.querySelector('.fan'); if (fan.dataset.key !== key) { fan.dataset.key = key; fan.innerHTML = f.map(p => `<img src="${esc(p.url)}" alt="">`).join(''); }
+  }
+}
+for (const i of document.querySelectorAll('.trip2 i')) i.innerHTML = CARD;
+document.body.classList.toggle('home', atHome());
 addEventListener('hashchange', () => { if (map) readWay(); });
 function refresh() {
   all = every.filter(c => wayOf(c) === way); wayText(); map.setPictures(pics.filter(p => wayOf(p) === way)); stop(); closePop();
@@ -206,13 +225,13 @@ for (const l of document.querySelectorAll('.siteInsta')) { l.textContent = '@' +
 (async () => {
   let world, india;
   try { [world, india] = await Promise.all(['data/world.json', 'data/india.json'].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }))); }
-  catch { $('status').textContent = 'The map didn’t load. Check your connection and open the page again.'; return; }
+  catch { $('status').textContent = $('homeSay').textContent = 'The map didn’t load. Check your connection and open the page again.'; return; }
   map = createMap(world, india, $('stage'), $('base'), $('over'), events);
   for (const f of map.features) if (!f.properties.hide) info.set(f.properties.id, f.properties);
   $('status').textContent = 'Fetching the postcards…';
-  if (location.hash === '#incoming') { way = 'in'; map.inward = true; } wayText();
-  store = await openStore(changed, msg => { $('status').textContent = msg; $('status').hidden = false; }, m => { book = m; if (started) summary(); show.onChange?.(); });
-  startGallery(Object.assign(show, { esc, plural, nice, toast, place, dates, when, wayOf, way: () => way, home: goWay, all: () => every, card: id => every.find(c => c.id === id), pictures: l => { pics = l; map.setPictures(l.filter(p => wayOf(p) === way)); if (started) summary(); } })).catch(() => {});
+  if (location.hash === '#incoming') { way = 'in'; map.inward = true; } if (Object.values(WAY).some(w => w.hash === location.hash)) waiting = false; wayText();
+  store = await openStore(changed, msg => { $('status').textContent = $('homeSay').textContent = msg; $('status').hidden = false; }, m => { book = m; if (started) summary(); show.onChange?.(); });
+  startGallery(Object.assign(show, { esc, plural, nice, toast, place, dates, when, wayOf, way: () => way, home: goWay, all: () => every, card: id => every.find(c => c.id === id), pictures: l => { pics = l; homeText(); map.setPictures(l.filter(p => wayOf(p) === way)); if (started) summary(); } })).catch(() => {});
   fetch('data/detail.json').then(r => r.json()).then(t => map.refine(t)).catch(() => {});  // nicer coastlines; the map works without them
 })();
 }
