@@ -3,13 +3,14 @@
 async function startGallery(app) {
   const $ = id => document.getElementById(id), { esc } = app;
   const url = p => CARDS + 'pictures/' + encodeURIComponent(p.file);
-  let pics = [], open = null;
+  let every = [], pics = [], open = null;
 
   // ---- what visitors see
-  const when = p => { const c = app.card(p.card); return c ? `Sent to ${app.place(c)}` : ''; };
+  const when = p => { const c = app.card(p.card); return c ? `${c.dir === 'in' ? 'Came from' : 'Sent to'} ${app.place(c)}` : ''; };
   // The pictures slide slowly from left to right, round and round. Visitors can also swipe the row, and it waits while they do.
   const belt = $('gBelt'); let at = 0, lap = 0, held = 0, still = false, was = 0, near = false;
   const tile = (p, copy) => `<li${copy ? ' aria-hidden="true"' : ''}><button class="shotcard" data-id="${esc(p.id)}"${copy ? ' tabindex="-1"' : ''} aria-label="${esc(p.title || 'Postcard')}. Open"><img src="${esc(url(p))}" style="aspect-ratio:${+p.w || 3}/${+p.h || 2}" alt=""><span class="cap"><b>${esc(p.title || 'Postcard')}</b></span></button></li>`;
+  const split = () => { pics = every.filter(p => app.wayOf(p) === app.way()); };      // each page has its own gallery
   function grid() {
     $('gallery').hidden = !pics.length; $('gIntro').hidden = belt.hidden = !pics.length; $('gStop').hidden = !pics.length || calm.matches;
     const one = pics.map(p => tile(p)).join(''), was = lap ? at / lap : null; $('gList').innerHTML = one; if (!pics.length || $('gallery').offsetParent === null) return;
@@ -41,7 +42,8 @@ async function startGallery(app) {
   $('view').onkeydown = e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || pics.length < 2) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); };
   $('gList').onclick = e => { const b = e.target.closest('.shotcard'); if (b) view(b.dataset.id); };
 
-  pics = (await openFeed()).pictures.map((p, i) => ({ ...p, id: 'g' + i })).filter(p => p.file).sort((a, b) => b.at - a.at);
-  app.pictures(pics.map(p => ({ ...p, url: url(p) }))); grid();
+  every = (await openFeed()).pictures.map((p, i) => ({ ...p, id: 'g' + i })).filter(p => p.file).sort((a, b) => b.at - a.at);
+  split(); app.pictures(every.map(p => ({ ...p, url: url(p) }))); grid();
+  app.redrawGallery = () => { const was = pics; split(); if (was.length !== pics.length || was.some((p, i) => p !== pics[i])) { close(); lap = 0; } grid(); };
   app.openPicture = id => view(id);
 }

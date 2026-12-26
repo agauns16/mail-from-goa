@@ -1,6 +1,6 @@
 # Mail from Goa: a map for your postcards
 
-An animated world map of the postcards you have sent. Made by [@mail_from_goa](https://www.instagram.com/mail_from_goa/),
+An animated world map of your postcards, with one page for the cards you sent (Outgoing) and one for the cards you received (Incoming). Made by [@mail_from_goa](https://www.instagram.com/mail_from_goa/),
 and free to copy for your own cards.
 See it working at [agauns16.github.io/mail-from-goa](https://agauns16.github.io/mail-from-goa/).
 
@@ -13,14 +13,14 @@ You need a free GitHub account. You don't need to write any code.
 1. **Copy it.** At the top of this page press **Use this template**, then **Create a new repository**. If you don't see it, press **Fork**. Call it `my-postcards` and make it public.
 2. **Turn on the website.** In your copy, open **Settings**, then **Pages**. Under *Branch* choose `main` and `/ (root)`, and press **Save**. After a minute or two your map is at `https://YOUR-NAME.github.io/my-postcards/`.
 3. **Make it yours.** Open `config.js`, press the pencil, change the title, your Instagram name and your home place, then press **Commit changes**.
-4. **Add your cards.** Open `https://YOUR-NAME.github.io/my-postcards/add.html`. Choose the country, type the city, enter the date and press **Add this card**. When you have finished, press **Download feed.json**.
+4. **Add your cards.** Open `https://YOUR-NAME.github.io/my-postcards/add.html`. Choose **Outgoing** for a card you sent or **Incoming** for one you received. Then fill in the country, city and date, and press **Add this card**. When you have finished, press **Download feed.json**.
 5. **Upload the file.** In your repository open the folder `my-cards`, press **Add file**, then **Upload files**, drop in `feed.json` and press **Commit changes**. Your cards appear on the map after a minute or two.
 
 To add more cards later, repeat steps 4 and 5. The page remembers the cards that are already on your site.
 
 ### Add pictures to the gallery
 
-On the same `add.html` page choose the pictures and give each one a title. Upload the picture files to `my-cards/pictures`
+On the same `add.html` page choose the pictures, give each one a title and pick Outgoing or Incoming. Upload the picture files to `my-cards/pictures`
 without renaming them, and upload the new `feed.json` to `my-cards`.
 
 ### Change the look

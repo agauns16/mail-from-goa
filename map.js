@@ -79,7 +79,9 @@ function createMap(world, india, stage, base, over, on) {
   }
   const sheet = (x, y) => [(x - v.x) * v.k + W / 2, (y - v.y) * v.k + H / 2, true];
   const spot = (lon, lat) => mode === 'flat' ? sheet(...proj([lon, lat])) : onGlobe(lon, lat);
+  let inward = false;                                 // the Incoming page: everything travels from the country to Goa
   function along(c, t) {                              // a point on a postcard's route
+    if (inward) t = 1 - t;
     if (mode === 'globe') { const [a, b] = c.way(t); return onGlobe(a, b, 1 + Math.sin(Math.PI * t) * .28 * c.arc / Math.PI); }
     const u = 1 - t, [ax, ay] = flatGoa, [bx, by] = c.to, [mx, my] = c.mid;
     return sheet(u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by);
@@ -273,7 +275,7 @@ function createMap(world, india, stage, base, over, on) {
       if (f.t < 1) { const w = f.c.grp || f.c; route(O, w, 0, e); trail(O, 1.3); O.strokeStyle = C.one; O.lineWidth = 3; route(O, w, Math.max(0, e - .12), e); O.stroke(); }
     }
     // A few postcards are in the air at a time, taking turns between the lines that still have cards travelling.
-    if (lined() && !flights.length && !calm.matches) { const l = lines.filter(p => p.arc > .02 && p.cards.some(c => c.state === 'done' && !c.arrived)), gap = 2.4, all = Math.max(8, l.length * gap); l.forEach((p, i) => { const t = (T + i * gap) % all / 7; if (t < 1) plane(O, p, ease(t), W < 700 ? .6 : .85); }); }
+    if (lined() && !flights.length && !calm.matches) { const l = lines.filter(p => p.arc > .02 && p.cards.some(c => c.state === 'done' && (inward || !c.arrived))), gap = 2.4, all = Math.max(8, l.length * gap); l.forEach((p, i) => { const t = (T + i * gap) % all / 7; if (t < 1) plane(O, p, ease(t), W < 700 ? .6 : .85); }); }
     O.save(); O.globalAlpha = .6; O.fillStyle = mode === 'globe' ? '#5a1d10' : '#fff8ea'; O.textAlign = 'left'; O.textBaseline = 'alphabetic'; O.font = `700 14px ${C.font}`; O.fillText('@mail_from_goa', Math.max(W * .05, 16), H - (focus ? 66 : 14)); O.restore();   // part of the map, so it shows in screenshots and recordings
     marks();                                          // numbers stay on top, so a passing postcard never hides one
     for (const f of flights) if (f.t > 0 && f.t < 1) plane(O, f.c.grp || f.c, ease(f.t), f.quick ? .85 : 1.35);
@@ -282,7 +284,7 @@ function createMap(world, india, stage, base, over, on) {
       if (b.big) {
         for (let i = 0; i < 18; i++) { const a = i * 2.4, d = (30 + i * 4) * (1 - (1 - t) ** 3); O.save(); O.globalAlpha = 1 - t; O.translate(x + Math.cos(a) * d, y + Math.sin(a) * d + 50 * t * t); O.rotate(a + t * 7); O.fillStyle = [C.red, C.one, '#fff', C.sea][i % 4]; O.fillRect(-4, -3, 8, 6); O.restore(); }
         const s = 1 + 2.2 * (1 - Math.min(1, t * 5)) ** 2; O.save(); O.globalAlpha = Math.min(1, t * 8) * Math.min(1, (1 - t) * 2.5); O.translate(x + 34, y - 40); O.rotate(-.25); O.scale(s, s); O.strokeStyle = O.fillStyle = '#32130c'; O.lineWidth = 2;
-        O.beginPath(); O.arc(0, 0, 25, 0, TAU); O.fillStyle = 'rgba(255,255,255,.88)'; O.fill(); O.stroke(); O.beginPath(); O.arc(0, 0, 20, 0, TAU); O.lineWidth = 1; O.stroke(); O.fillStyle = '#32130c'; O.textAlign = 'center'; O.textBaseline = 'middle'; O.font = `400 14px ${C.head}`; O.fillText('GOA', 0, 1); O.restore();
+        O.beginPath(); O.arc(0, 0, 25, 0, TAU); O.fillStyle = 'rgba(255,255,255,.88)'; O.fill(); O.stroke(); O.beginPath(); O.arc(0, 0, 20, 0, TAU); O.lineWidth = 1; O.stroke(); O.fillStyle = '#32130c'; O.textAlign = 'center'; O.textBaseline = 'middle'; O.font = `400 14px ${C.head}`; O.fillText(SITE.home.name.length < 7 ? SITE.home.name.toUpperCase() : '', 0, 1); O.restore();
       }
       O.globalAlpha = 1 - t; O.strokeStyle = C.one; O.lineWidth = 3; O.beginPath(); O.arc(x, y, 6 + 40 * t, 0, TAU); O.stroke(); O.globalAlpha = 1;
       if (b.t < .45) { const p = b.t / .45, h = (1 - p) ** 2 * 46 * Math.abs(Math.cos(p * 7)); pin(O, x, y - h, 1.15, 1); }
@@ -292,7 +294,7 @@ function createMap(world, india, stage, base, over, on) {
 
   // ---- clock
   function land(f) {
-    f.c.state = 'done'; recount(f.c); bursts.push({ at: (f.c.grp || f.c).at, t: 0, big: !f.quick }); dirty = true; f.done?.(true);
+    f.c.state = 'done'; recount(f.c); bursts.push({ at: inward ? GOA : (f.c.grp || f.c).at, t: 0, big: !f.quick }); dirty = true; f.done?.(true);
   }
   function recount(just) {
     const n = new Map(); for (const c of cards) if (c.state === 'done') { const o = n.get(c.country); n.set(c.country, { n: (o?.n || 0) + 1, at: c.at }); }
@@ -315,7 +317,7 @@ function createMap(world, india, stage, base, over, on) {
     const f = follow && flights.find(x => x.c === follow && x.t > 0);
     if (f && !calm.matches && !paused) {
       const e = ease(Math.min(1, f.t)), s = 1 - Math.exp(-dt * .005);
-      if (mode === 'globe') { const [a, b] = (f.c.grp || f.c).way(e); g.lon += (((a - g.lon) % 360 + 540) % 360 - 180) * s; g.lat += (b * .8 - g.lat) * s; }
+      if (mode === 'globe') { const [a, b] = (f.c.grp || f.c).way(inward ? 1 - e : e); g.lon += (((a - g.lon) % 360 + 540) % 360 - 180) * s; g.lat += (b * .8 - g.lat) * s; }
       else { const [x, y] = along(f.c.grp || f.c, e), k = homeK() * 1.7; v.x += (x - W / 2) / v.k * s; v.y += (y - H / 2) / v.k * s; v.k += (k - v.k) * s * .5; }
       hold();
     } else if (mode === 'globe' && !swap && !tween && !calm.matches && !placing && !picked && !focus && now - idleAt > 3000) { g.lon += dt * .006; dirty = true; }
@@ -412,6 +414,7 @@ function createMap(world, india, stage, base, over, on) {
 
   // ---- used by the page
   const api = {
+    set inward(on) { inward = on; for (const f of flights) f.done?.(false); flights = []; bursts = []; cards = []; fills = new Map(); regroup(); },
     features: fc.features, byId,
     // list: {id, country, name, lon, lat, arrived}. hold: ids that wait for their own flight.
     setPictures,

@@ -35,7 +35,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 #zoom{position:absolute;right:max(2vw,10px);top:8px;display:grid;gap:6px}
 #zoom button{width:44px;padding:0;background:var(--deep);border-color:transparent;font-size:22px}
 #zoom svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;vertical-align:middle}
-#status{position:absolute;inset:auto 0 45%;text-align:center;font-weight:600;padding:0 var(--g);pointer-events:none}
+#status{position:absolute;inset:auto 0 14%;text-align:center;font-weight:600;padding:0 var(--g);pointer-events:none}
 #focus{position:absolute;left:var(--g);top:8px;max-width:min(430px,calc(100% - var(--g) - 70px));padding:8px 12px 9px;border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 6px 18px #0004;font-size:14.5px;line-height:1.3}
 #focus b{font:400 20px/1.1 var(--h)}#focus button{border:0;min-height:36px;padding:2px 0;color:#8c2b1c;text-decoration:underline;text-underline-offset:3px;font-size:15px}
 #focus .fact{color:#8c2b1c;font-weight:600;margin-top:3px}
@@ -118,7 +118,7 @@ body.photos main,body.photos footer,body.photos main+.frieze,body.photos header 
 #pick,.pick{display:grid;place-items:center;width:100%;max-width:760px;min-height:96px;border:3px dashed var(--kaav);border-radius:12px;font:400 26px var(--h);color:var(--kaav);cursor:pointer}
 #pFiles:focus-visible+*,#pick:has(+#pFiles:focus-visible),.pick:has(+.file:focus-visible){outline:3px solid #1f5fb8;outline-offset:3px}
 #pBusy,#gBusy{font-weight:600}#pBusy:empty,#gBusy:empty{display:none}#pNews,#gNews,#pDone{padding:10px 14px;border-radius:8px;background:var(--one);color:#32130c}#pDone{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-#pList,#gWait,.book{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));align-items:start}
+#pList,#gWait,#gFromList,.book{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));align-items:start}
 .shot{color-scheme:light;background:#fffdf6;color:var(--ink);border-radius:8px;overflow:hidden;box-shadow:0 2px 14px #0003}
 .shot>div{padding:14px;display:grid;gap:12px}.fields{display:grid;gap:12px}.shot label{font-weight:600;font-size:15px}
 .shot input,.shot select,.shot textarea{border-color:#a98672;background:#fff;color:var(--ink);margin-top:3px}
@@ -175,3 +175,8 @@ mark{background:var(--one);color:#32130c;border-radius:3px;padding:0 2px}
 #guestBar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:8px var(--g);background:var(--one);color:#32130c;font-weight:600}#guestBar button{min-height:40px;padding:6px 14px}#guestBar[hidden],body.guest header .acts{display:none}
 #who{border-collapse:collapse;width:100%;max-width:760px}#who th,#who td{padding:10px 12px 10px 0;text-align:left;vertical-align:top;border-bottom:1px solid #c4a48f}#who th{color:var(--kaav);font:400 18px/1.2 var(--h)}#who td:not(:first-child){font-weight:600;white-space:nowrap}
 #logo{height:92px;width:auto;flex:none}header>div:first-of-type{margin-right:auto;flex:1 1 220px}@media(max-width:600px){#logo{height:62px}header{column-gap:12px}header>div:first-of-type{flex-basis:0}header>.acts{flex-basis:100%}header>.acts:not(:has(button:not([hidden]))){display:none}}
+#ways{display:flex;gap:8px;padding:0 var(--g);background:var(--plaster);color:var(--on)}#ways a{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:10px 20px 12px;border:2px solid var(--kaav);border-bottom:0;border-radius:12px 12px 0 0;text-decoration:none;font:400 22px/1.2 var(--h);color:var(--kaav)}#ways small{font:400 15px/1.3 var(--b,inherit);color:var(--soft)}#ways b{font-weight:400}#ways a[aria-current]{background:var(--kaav);color:var(--plaster)}#ways a[aria-current] small{color:inherit}body.photos #ways{display:none}@media(max-width:600px){#ways a{flex:1;padding:8px 12px 10px;font-size:20px}#ways small{width:100%}}
+.up{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.up span{width:100%;font-weight:600}.up button[aria-pressed=true]{background:var(--kaav);border-color:var(--kaav);color:var(--plaster)}
+.tag.in{margin-left:0}
+body:not([data-up=in]) .onlyIn,#dlg.in .onlyOut,.shot.in .onlyOut{display:none}#gFrom{margin-top:36px}
+.from{display:grid;gap:12px}.from[hidden]{display:none}#gFrom p{margin:4px 0 14px}
